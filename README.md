@@ -27,7 +27,27 @@ The original eight-file AlecaFrame export remains useful for data that `lastData
 2. Double-click `Update_Tracker.bat` in the local repository clone.
 3. The updater validates the eight JSON files, refreshes the normalized tracker snapshot, preserves manual Rank-40 overrides, commits the result, and pushes it to GitHub Pages.
 
-Raw AlecaFrame exports are read locally and are not uploaded. The published repository contains only the normalized tracker snapshot, the compact positive account-sync feed, and game-related acquisition data.
+Raw AlecaFrame exports are read locally and are not uploaded. The intended public output is limited to the normalized tracker snapshot, the compact positive account-sync feed, and game-related acquisition data.
+
+## GitHub Pages publication boundary
+
+`scripts/build_public_site.py` stages an explicit set of public tracker files in
+`.site-package-stage/` after refresh and validation. The Pages workflow uploads
+only that directory. The builder rejects missing files and linked inputs, clears
+old staging contents, and verifies the exact output file list.
+
+The public site contains the acquisition/mastery app, its two image assets, and
+`data/{warframe,availability,nightwave-items,live,account-sync}.json`. Account
+dashboard files, `data/account/`, `data/sessions/`, context exports, `llms.txt`,
+scripts, tests, and local updater files are excluded. The public Arsenal link
+opens the existing All items tracker view; Sessions and Ask are not published.
+
+This boundary copies the approved JSON files unchanged; it does not sanitize
+new fields added to them. Changes to their data producers still require review.
+It also does not remove any files already committed to this public repository
+or its history. Those existing account/session paths require a separate
+retention and repository-cleanup decision; the restriction above states the
+intended public-data policy, not proof that historical commits comply.
 
 ## Live world state
 

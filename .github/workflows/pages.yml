@@ -37,9 +37,11 @@ jobs:
           node scripts/fix_consistency.js
           node scripts/validate_tracker.js
       - uses: actions/configure-pages@v5
+      - name: Stage reviewed public files
+        run: python scripts/build_public_site.py
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: .site-package-stage
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

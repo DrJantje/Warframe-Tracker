@@ -1,12 +1,11 @@
 const app = document.querySelector('#app');
 
-const [data, availability, nightwaveCatalog, initialLiveStatus, accountSync, accountManifest] = await Promise.all([
+const [data, availability, nightwaveCatalog, initialLiveStatus, accountSync] = await Promise.all([
   json('./data/warframe.json'),
   json('./data/availability.json'),
   json('./data/nightwave-items.json'),
   json('./data/live.json'),
   json('./data/account-sync.json').catch(() => ({ items: [] })),
-  json('./data/account/manifest.json').catch(() => ({})),
 ]).catch((error) => {
   app.innerHTML = `<div class="error">Tracker data could not be loaded.<br>${escapeHtml(error.message)}</div>`;
   throw error;
@@ -272,16 +271,14 @@ function nightwaveState(item) {
 function globalNavigation(active = 'plan') {
   const links = [
     ['plan', './#plan/next', 'Plan'],
-    ['arsenal', 'account.html#arsenal/current', 'Arsenal'],
-    ['sessions', 'account.html#sessions', 'Sessions'],
-    ['ask', 'account.html#ask', 'Ask'],
+    ['arsenal', './#plan/all', 'Arsenal'],
   ];
   return `<nav class="global-nav" aria-label="Main navigation">${links.map(([id, href, label]) => `<a class="global-nav-link ${active === id ? 'active' : ''}" href="${href}" ${active === id ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
 }
 
 function masthead() {
-  const capturedAt = accountManifest.sourceModifiedAt || data.meta.exportVerifiedAt;
-  return `<header class="masthead"><a class="brand-lockup" href="./#plan/next" aria-label="Jantje's Arsenal home"><img class="brand-mark-image" src="assets/arsenal-mark.png" alt=""><span class="brand-copy"><small>JANTJE'S</small><strong>ARSENAL INTELLIGENCE</strong></span></a>${globalNavigation()}<div class="sync"><i></i><span>Account snapshot<br><b>${escapeHtml(formatDate(capturedAt))}</b></span></div></header>`;
+  const capturedAt = data.meta.exportVerifiedAt;
+  return `<header class="masthead"><a class="brand-lockup" href="./#plan/next" aria-label="Jantje's Arsenal home"><img class="brand-mark-image" src="assets/arsenal-mark.png" alt=""><span class="brand-copy"><small>JANTJE'S</small><strong>ARSENAL INTELLIGENCE</strong></span></a>${globalNavigation(state.view === 'all' ? 'arsenal' : 'plan')}<div class="sync"><i></i><span>Account snapshot<br><b>${escapeHtml(formatDate(capturedAt))}</b></span></div></header>`;
 }
 
 function freshness() {
@@ -295,9 +292,9 @@ function freshness() {
     : escapeHtml(provider);
   const cetus = liveStatus.cetusCycle || {};
   const sourceText = /Direct read-only/i.test(data.meta.exportSource || '') ? 'Direct DE inventory' : (data.meta.exportSource || 'Inventory source');
-  const capturedAt = accountManifest.sourceModifiedAt || data.meta.exportVerifiedAt;
+  const capturedAt = data.meta.exportVerifiedAt;
   return `<section class="freshness-strip" aria-label="Data freshness">
-    <span class="freshness-badge confirmed"><i></i><span><b>Account captured</b>${escapeHtml(formatDate(capturedAt))}</span></span>
+    <span class="freshness-badge confirmed"><i></i><span><b>Snapshot verified</b>${escapeHtml(formatDate(capturedAt))}</span></span>
     <span class="freshness-badge ${worldStateHealthy ? 'live' : 'stale'}"><i></i><span><b>${sourceType}</b>${sourceLink}</span></span>
     <span class="freshness-badge ${worldStateHealthy ? 'live' : 'stale'}"><i></i><span><b>Fetched ${escapeHtml(formatDate(sourceInfo.checkedAt || liveStatus.checkedAt))}</b><span data-worldstate-age>${escapeHtml(ageLabel(sourceInfo.checkedAt || liveStatus.checkedAt))}</span></span></span>
     <span class="freshness-badge ${liveStatus.cetusCycle?.status === 'verified' ? 'live' : 'stale'}"><i></i><span><b>Cetus ${escapeHtml(String(cetus.state || 'unknown').toUpperCase())}</b><span data-cetus-countdown>${escapeHtml(duration(Date.parse(cetus.expiry || '') - Date.now()))}</span></span></span>
@@ -597,7 +594,7 @@ function content() {
 }
 
 function footer() {
-  return `<footer><span>Sanitized account derivative · no IDs, Platinum, raw payloads, or authentication data</span><span>World state: ${escapeHtml(liveStatus.worldState?.source?.provider || 'unavailable')} · <a href="chatgpt-context.md">ChatGPT context</a> · <a href="llms.txt">AI index</a> · Rules reviewed ${escapeHtml(formatDate(data.meta.exportVerifiedAt, false))}</span></footer>`;
+  return `<footer><span>Public acquisition and mastery tracker</span><span>World state: ${escapeHtml(liveStatus.worldState?.source?.provider || 'unavailable')} · Rules reviewed ${escapeHtml(formatDate(data.meta.exportVerifiedAt, false))}</span></footer>`;
 }
 
 function bind() {
